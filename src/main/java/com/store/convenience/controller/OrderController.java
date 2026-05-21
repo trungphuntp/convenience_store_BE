@@ -1,5 +1,6 @@
 package com.store.convenience.controller;
 
+import com.store.convenience.config.CustomUserDetails;
 import com.store.convenience.dto.BaseResponseDto;
 import com.store.convenience.request.OrderRequest;
 import com.store.convenience.request.OrderUpdateRequest;
@@ -7,6 +8,7 @@ import com.store.convenience.service.OrderService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -15,6 +17,21 @@ import org.springframework.web.bind.annotation.*;
 public class OrderController {
 
     private final OrderService orderService;
+
+    // ── User endpoints ────────────────────────────────────────────────────────
+
+    @PostMapping("/checkout")
+    public ResponseEntity<BaseResponseDto> checkout(
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
+        return ResponseEntity.ok(
+                BaseResponseDto.success(
+                        orderService.checkoutFromCart(userDetails.getUserId()),
+                        "Đặt hàng thành công"
+                )
+        );
+    }
+
+    // ── Admin endpoints ───────────────────────────────────────────────────────
 
     @GetMapping
     public ResponseEntity<BaseResponseDto> getAll() {
@@ -48,8 +65,6 @@ public class OrderController {
     @DeleteMapping("/{id}")
     public ResponseEntity<BaseResponseDto> delete(@PathVariable Long id) {
         orderService.delete(id);
-        return ResponseEntity.ok(
-                BaseResponseDto.success(null, "Xóa đơn hàng thành công")
-        );
+        return ResponseEntity.ok(BaseResponseDto.success(null, "Xóa đơn hàng thành công"));
     }
 }

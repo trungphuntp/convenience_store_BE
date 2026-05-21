@@ -1,11 +1,13 @@
 package com.store.convenience.controller;
 
+import com.store.convenience.config.CustomUserDetails;
 import com.store.convenience.dto.BaseResponseDto;
 import com.store.convenience.request.UserRequest;
 import com.store.convenience.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -14,6 +16,14 @@ import org.springframework.web.bind.annotation.*;
 public class UserController {
 
     private final UserService userService;
+
+    @GetMapping("/me")
+    public ResponseEntity<BaseResponseDto> getProfile(
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
+        return ResponseEntity.ok(
+                BaseResponseDto.success(userService.getById(userDetails.getUserId()), "Lấy thông tin cá nhân thành công")
+        );
+    }
 
     @GetMapping
     public ResponseEntity<BaseResponseDto> getAll() {

@@ -5,7 +5,13 @@ spring:
     password: ${SPRING_DATASOURCE_PASSWORD}
     driver-class-name: ${SPRING_DATASOURCE_DRIVER_CLASS_NAME}
   application:
-    name: convenience 
+    name: convenience
+  rabbitmq:
+    host: ${RABBITMQ_HOST}
+    port: ${RABBITMQ_PORT}
+    username: ${RABBITMQ_USERNAME}
+    password: ${RABBITMQ_PASSWORD}
+    virtual-host: ${RABBITMQ_VHOST:/}
 
 
 redis:
@@ -21,3 +27,8 @@ jwt:
   expiration:
     access: ${JWT_ACCESS_EXPIRED} #15m
     refresh: ${JWT_REFRESH_EXPIRED} #7d
+
+client:
+  url: ${CLIENT_URL}
+
+kind: Application

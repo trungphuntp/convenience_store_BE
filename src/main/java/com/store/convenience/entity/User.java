@@ -6,6 +6,7 @@ import lombok.*;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 
 @Entity
 @Table(name = "users")
@@ -17,7 +18,7 @@ public class User {
 
     @Id
     @Column(length = 36)
-    private String id; // UUID String
+    private String id;
 
     @Column(name = "full_name", nullable = false)
     private String fullName;
@@ -43,8 +44,12 @@ public class User {
     @Column(nullable = false)
     private Boolean active = true;
 
+
     @PrePersist
     public void prePersist() {
+        if (this.id == null) {
+            this.id = UUID.randomUUID().toString();
+        }
         this.createdAt = LocalDateTime.now();
     }
 }

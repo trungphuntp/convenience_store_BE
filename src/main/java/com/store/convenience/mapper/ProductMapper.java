@@ -6,8 +6,24 @@ import com.store.convenience.entity.Product;
 import com.store.convenience.request.ProductRequestDto;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDateTime;
+
 @Component
 public class ProductMapper {
+
+    public Product toEntity(ProductRequestDto dto, Category category) {
+        return Product.builder()
+                .name(dto.getName())
+                .price(dto.getPrice())
+                .stock(dto.getStock())
+                .description(dto.getDescription())
+                .imageUrl(dto.getImageUrl())
+                .category(category)
+                .active(true)
+                .createdAt(LocalDateTime.now())
+                .updatedAt(LocalDateTime.now())
+                .build();
+    }
 
     public ProductResponseDto toDto(Product product) {
         return ProductResponseDto.builder()
