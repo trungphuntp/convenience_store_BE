@@ -2,6 +2,7 @@ package com.store.convenience.controller;
 
 import com.store.convenience.dto.BaseResponseDto;
 import com.store.convenience.dto.ProductResponseDto;
+import com.store.convenience.request.ProductRequest;
 import com.store.convenience.request.ProductRequestDto;
 import com.store.convenience.service.ProductService;
 import jakarta.validation.Valid;
@@ -79,6 +80,14 @@ public class ProductController {
         productService.delete(id);
         return ResponseEntity.ok(
                 BaseResponseDto.success(null, "Xóa sản phẩm thành công")
+        );
+    }
+
+    @GetMapping("/page")
+    public ResponseEntity<BaseResponseDto> getProductsPage(
+            @Valid @ModelAttribute ProductRequest request) {
+        return ResponseEntity.ok(
+                BaseResponseDto.success(productService.getProducts(request), "Lấy sản phẩm thành công")
         );
     }
 }

@@ -99,7 +99,7 @@ public class GlobalExceptionHandler {
     ) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(BaseResponseDto.error(
-                        "Không thể xóa sản phẩm vì sản phẩm đã được sử dụng trong đơn hàng",
+                        "Không thể thực hiện thao tác này!",
                         HttpStatus.CONFLICT
                 ));
     }

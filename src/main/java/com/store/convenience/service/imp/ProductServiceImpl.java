@@ -6,9 +6,15 @@ import com.store.convenience.entity.Product;
 import com.store.convenience.mapper.ProductMapper;
 import com.store.convenience.repository.CategoryRepository;
 import com.store.convenience.repository.ProductRepository;
+import com.store.convenience.request.ProductRequest;
 import com.store.convenience.request.ProductRequestDto;
 import com.store.convenience.service.ProductService;
+import com.store.convenience.specification.ProductSpecification;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,16 +34,7 @@ public class ProductServiceImpl implements ProductService {
         Category category = categoryRepository.findById(dto.getCategoryId())
                 .orElseThrow(() -> new RuntimeException("Category not found"));
 
-        Product product = Product.builder()
-                .name(dto.getName())
-                .price(dto.getPrice())
-                .stock(dto.getStock())
-                .description(dto.getDescription())
-                .imageUrl(dto.getImageUrl())
-                .category(category)
-                .build();
-
-        return productMapper.toDto(productRepository.save(product));
+        return productMapper.toDto(productRepository.save(productMapper.toEntity(dto, category)));
     }
 
     @Override
@@ -77,5 +74,18 @@ public class ProductServiceImpl implements ProductService {
 
         product.setActive(false);
         productRepository.save(product);
+    }
+
+    public Page<ProductResponseDto> getProducts(ProductRequest request) {
+        Pageable pageable = PageRequest.of(request.getPageNumber(), request.getPageSize());
+
+        Specification<Product> spec = ProductSpecification.buildFilter(
+                request.getKeyword(),
+                request.getMinPrice(),
+                request.getMaxPrice(),
+                request.getCategoryId()
+        );
+
+        return productRepository.findAll(spec, pageable).map(productMapper::toDto);
     }
 }

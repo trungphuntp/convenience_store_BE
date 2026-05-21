@@ -43,7 +43,7 @@ public class CookieHelper {
                 .httpOnly(true) // JavaScript không thể truy cập - BẢO MẬT
                 .secure(true) // Chỉ dùng HTTPS trong production
                 .path("/")
-                .sameSite("None")
+                .sameSite("Strict")
                 .maxAge(expirationRefresh)
                 .build();
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
@@ -54,7 +54,7 @@ public class CookieHelper {
                 .httpOnly(true) // JavaScript không thể truy cập - BẢO MẬT
                 .secure(true) // Chỉ dùng HTTPS trong production
                 .path("/")
-                .sameSite("None")
+                .sameSite("Strict")
                 .maxAge(expirationTime)
                 .build();
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());

@@ -1,15 +1,17 @@
 package com.store.convenience.enums;
 
 public enum OrderStatusEnums {
-    CREATED,
+    PENDING,
+    CREATED,   // legacy - giữ để tương thích dữ liệu cũ
+    CONFIRMED,
     PAID,
     CANCELLED;
 
     public boolean canTransitionTo(OrderStatusEnums next) {
         return switch (this) {
-            case CREATED -> next == PAID || next == CANCELLED;
-            case PAID -> next == CANCELLED;
-            case CANCELLED -> false;
+            case PENDING, CREATED -> next == CONFIRMED || next == CANCELLED;
+            case CONFIRMED        -> next == PAID || next == CANCELLED;
+            case PAID, CANCELLED  -> false;
         };
     }
 }

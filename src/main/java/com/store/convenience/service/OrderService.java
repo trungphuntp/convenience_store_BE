@@ -14,6 +14,8 @@ public interface OrderService {
 
     OrderResponseDto create(OrderRequest request);
 
+    OrderResponseDto checkoutFromCart(String userId);
+
     OrderResponseDto update(Long id, OrderUpdateRequest request);
 
     void delete(Long id);

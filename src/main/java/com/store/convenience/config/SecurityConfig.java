@@ -1,49 +1,67 @@
 package com.store.convenience.config;
 
+import com.store.convenience.filter.AuthenticationFilter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import tools.jackson.databind.ObjectMapper;
+
+import java.util.List;
 
 @Configuration
 @RequiredArgsConstructor
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, AuthenticationFilter authenticationFilter) throws Exception {
 
         http
-                // ❌ Tắt CSRF vì dùng JWT (stateless)
-            .csrf(csrf -> csrf.disable())
-
-                // ❌ Không dùng session
+                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+                .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
-                // ✅ Phân quyền theo URL
                 .authorizeHttpRequests(auth -> auth
-                        // Public APIs
+//                        PERMIT ALL endpoint
+                                .requestMatchers("/api/auth/**").permitAll()
+                                .requestMatchers(HttpMethod.GET, "/api/products/**").permitAll()
+                                .requestMatchers(HttpMethod.GET, "/api/categories/**").permitAll()
+//                        ADMIN endpoint
+                                .requestMatchers("/api/admin/**").hasRole("ADMIN")
 
-//                        .requestMatchers("/api/auth/**").permitAll()
-//                        .requestMatchers("/api/products/**").permitAll()
-
-                        // Admin only
-//                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
-
-                                .anyRequest().permitAll()
-                        // User login required
-//                        .anyRequest().authenticated()
+                                .requestMatchers(HttpMethod.GET, "/api/users/me").authenticated()
+                                .requestMatchers(HttpMethod.POST, "/api/orders/checkout").authenticated()
+                                .requestMatchers("/api/cart/**").authenticated()
+                                .anyRequest().authenticated()
                 )
-                // Disable để khi bị lỗi không tự chuyển sang html mặc định
-//                .oauth2Login(AbstractHttpConfigurer::disable)
-                .httpBasic(AbstractHttpConfigurer::disable) // Tắt Basic Auth
-                .formLogin(AbstractHttpConfigurer::disable); // Tắt form login mặc định
+                .addFilterBefore(authenticationFilter, UsernamePasswordAuthenticationFilter.class).httpBasic(AbstractHttpConfigurer::disable)
+                .formLogin(AbstractHttpConfigurer::disable);
+
         return http.build();
+    }
+
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration config = new CorsConfiguration();
+        config.setAllowedOrigins(List.of("http://localhost:3000"));
+        config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+        config.setAllowedHeaders(List.of("*"));
+        config.setAllowCredentials(true);
+
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", config);
+        return source;
     }
 
     @Bean
@@ -51,4 +69,8 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
+    @Bean
+    public ObjectMapper objectMapper() {
+        return new ObjectMapper();
+    }
 }
