@@ -41,7 +41,7 @@ public class SecurityConfig {
                                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
 
                                 .requestMatchers(HttpMethod.GET, "/api/users/me").authenticated()
-                                .requestMatchers(HttpMethod.POST, "/api/orders/checkout").authenticated()
+                                .requestMatchers(HttpMethod.POST, "/api/orders/**").authenticated()
                                 .requestMatchers("/api/cart/**").authenticated()
                                 .anyRequest().authenticated()
                 )

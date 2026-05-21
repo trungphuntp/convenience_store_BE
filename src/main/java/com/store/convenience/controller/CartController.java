@@ -7,6 +7,7 @@ import com.store.convenience.request.CartUpdateRequest;
 import com.store.convenience.service.CartService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -17,6 +18,15 @@ import org.springframework.web.bind.annotation.*;
 public class CartController {
 
     private final CartService cartService;
+
+
+    @GetMapping("/carttest")
+    public ResponseEntity<BaseResponseDto> test(
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
+        return ResponseEntity.ok(
+                BaseResponseDto.error( "Thêm vào giỏ hàng thành công", HttpStatus.NOT_FOUND)
+        );
+    }
 
     @GetMapping
     public ResponseEntity<BaseResponseDto> getCart(
